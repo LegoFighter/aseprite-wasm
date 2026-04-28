@@ -18,6 +18,16 @@ if(LAF_BACKEND STREQUAL "skia")
     IMPORTED_LOCATION "${LIBJPEG_TURBO_LIBRARY}"
     INTERFACE_INCLUDE_DIRECTORIES ${LIBJPEG_TURBO_INCLUDE_DIRS})
 
+elseif(EMSCRIPTEN)
+
+  # Use Emscripten's built-in libjpeg port. No ExternalProject needed;
+  # the -sUSE_LIBJPEG=1 flag handles headers at compile time and the
+  # library at link time.
+  set(LIBJPEG_TURBO_LIBRARY "emscripten-libjpeg-port")
+  add_library(libjpeg-turbo INTERFACE)
+  target_compile_options(libjpeg-turbo INTERFACE "-sUSE_LIBJPEG=1")
+  target_link_options(libjpeg-turbo INTERFACE "-sUSE_LIBJPEG=1")
+
 else()
 
   if(WIN32)

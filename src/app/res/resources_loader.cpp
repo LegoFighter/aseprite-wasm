@@ -24,14 +24,25 @@ ResourcesLoader::ResourcesLoader(std::unique_ptr<ResourcesLoaderDelegate>&& dele
   : m_delegate(std::move(delegate))
   , m_done(false)
   , m_cancel(false)
+#if defined(__EMSCRIPTEN__)
+  , m_thread(nullptr)
+#else
   , m_thread(new std::thread([this] { threadLoadResources(); }))
+#endif
 {
+#if defined(__EMSCRIPTEN__)
+  // Single-threaded build: load resources inline. The queue pattern
+  // still works since callers pop from it incrementally.
+  threadLoadResources();
+#endif
 }
 
 ResourcesLoader::~ResourcesLoader()
 {
+#if !defined(__EMSCRIPTEN__)
   if (m_thread)
     m_thread->join();
+#endif
 }
 
 void ResourcesLoader::cancel()
@@ -52,12 +63,17 @@ bool ResourcesLoader::next(std::unique_ptr<Resource>& resource)
 
 void ResourcesLoader::reload()
 {
+#if defined(__EMSCRIPTEN__)
+  m_thread.reset(nullptr);
+  threadLoadResources();
+#else
   if (m_thread) {
     m_thread->join();
     m_thread.reset(nullptr);
   }
 
   m_thread.reset(createThread());
+#endif
 }
 
 void ResourcesLoader::threadLoadResources()
@@ -83,7 +99,12 @@ void ResourcesLoader::threadLoadResources()
 
 std::thread* ResourcesLoader::createThread()
 {
+#if defined(__EMSCRIPTEN__)
+  threadLoadResources();
+  return nullptr;
+#else
   return new std::thread([this] { threadLoadResources(); });
+#endif
 }
 
 } // namespace app

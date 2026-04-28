@@ -227,6 +227,36 @@ if(ENABLE_ASEPRITE_EXE)
   target_link_libraries(aseprite app-lib)
   add_dependencies(aseprite copy_data)
 
+  if(EMSCRIPTEN)
+    option(WASM_RELEASE "Strip debug info, enable -Os" OFF)
+    target_compile_options(aseprite PRIVATE "-fexceptions")
+    if(WASM_RELEASE)
+      target_compile_options(aseprite PRIVATE "-Os")
+    endif()
+    target_link_options(aseprite PRIVATE
+      "-fexceptions"
+      "-sUSE_SDL=2"
+      "-sUSE_LIBJPEG=1"
+      "-sASYNCIFY=1"
+      "-sALLOW_MEMORY_GROWTH=1"
+      "-sINITIAL_MEMORY=256MB"
+      "-sSTACK_SIZE=4MB"
+      "-sFORCE_FILESYSTEM=1"
+      "-sEXPORTED_RUNTIME_METHODS=['FS','IDBFS','MEMFS','callMain','ccall','cwrap','addRunDependency','removeRunDependency','UTF8ToString','stringToUTF8']"
+      "-sEXPORTED_FUNCTIONS=['_main','_aseprite_inject_pointer','_aseprite_inject_key','_aseprite_inject_wheel','_aseprite_notify_resize','_aseprite_query_state','_aseprite_query_windows','_aseprite_query_active_editor_bounds','_malloc','_free']"
+      "-sENVIRONMENT=web,node"
+      "-sMODULARIZE=1"
+      "-sEXPORT_NAME=AsepriteModule"
+      "-lidbfs.js"
+      "--preload-file" "${CMAKE_SOURCE_DIR}/data@/aseprite/data")
+    if(WASM_RELEASE)
+      target_link_options(aseprite PRIVATE "-Os" "--closure=1")
+    else()
+      target_link_options(aseprite PRIVATE "-sASSERTIONS=1" "-sSTACK_OVERFLOW_CHECK=2" "-g2")
+    endif()
+    set_target_properties(aseprite PROPERTIES SUFFIX ".js")
+  endif()
+
   if(LAF_BACKEND_LINK_FLAGS)
     set_target_properties(aseprite PROPERTIES LINK_FLAGS
       ${LAF_BACKEND_LINK_FLAGS})

@@ -1,4 +1,12 @@
-# Aseprite
+# Aseprite — WebAssembly fork
+
+> ⚠️ **This is an unofficial fork.** It adds a WebAssembly / browser build
+> target on top of upstream [aseprite/aseprite](https://github.com/aseprite/aseprite).
+> See **[WASM.md](WASM.md)** for the port write-up: motivation, build
+> instructions, architecture, and challenges. Source-only — no compiled
+> binaries are distributed (see EULA notice in `WASM.md`).
+
+---
 
 [![build](https://github.com/aseprite/aseprite/actions/workflows/build.yml/badge.svg)](https://github.com/aseprite/aseprite/actions/workflows/build.yml)
 [![Translation Status](https://hosted.weblate.org/widget/aseprite/aseprite/svg-badge.svg)](https://hosted.weblate.org/engage/aseprite/)

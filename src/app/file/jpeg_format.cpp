@@ -159,7 +159,7 @@ bool JpegFormat::onLoad(FileOp* fop)
   jpeg_save_markers(&dinfo, kICCMarker, 0xFFFF);
 
   // Read file header, set default decompression parameters.
-  jpeg_read_header(&dinfo, true);
+  jpeg_read_header(&dinfo, (boolean)true);
 
   if (dinfo.jpeg_color_space == JCS_GRAYSCALE)
     dinfo.out_color_space = JCS_GRAYSCALE;
@@ -443,12 +443,12 @@ bool JpegFormat::onSave(FileOp* fop)
   }
 
   jpeg_set_defaults(&cinfo);
-  jpeg_set_quality(&cinfo, qualityValue, true);
+  jpeg_set_quality(&cinfo, qualityValue, (boolean)true);
   cinfo.dct_method = JDCT_ISLOW;
   cinfo.smoothing_factor = 0;
 
   // START compressor.
-  jpeg_start_compress(&cinfo, true);
+  jpeg_start_compress(&cinfo, (boolean)true);
 
   // Save color space
   if (fop->preserveColorProfile() && fop->document()->sprite()->colorSpace())

@@ -120,7 +120,14 @@ else()
 endif()
 
 # Data recovery
-if(NOT ENABLE_TRIAL_MODE OR ENABLE_DRM)
+if(EMSCRIPTEN)
+  # Crash-recovery spawns a background thread; browser is single-threaded.
+  set(ENABLE_DATA_RECOVERY off)
+  # Headless introspection bridges so QA tests can assert on Aseprite's
+  # actual UI state (focus widget, top window, doc count) instead of
+  # full-canvas pixel hashes that are easily fooled by cursor blink.
+  target_sources(app-lib PRIVATE wasm_bridge.cpp)
+elseif(NOT ENABLE_TRIAL_MODE OR ENABLE_DRM)
   set(ENABLE_DATA_RECOVERY on)
 else()
   set(ENABLE_DATA_RECOVERY off)

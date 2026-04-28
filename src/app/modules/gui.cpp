@@ -199,7 +199,12 @@ int init_module_gui()
   // Create the default-manager
   manager = new CustomizedGuiManager(main_window);
 
-  // Setup the GUI theme for all widgets
+  // Setup the GUI theme for all widgets. Use native theme scaling on
+  // every platform — under Emscripten we get HiDPI by setting window
+  // scale=2 in laf/os/sdl/window.cpp, not by inflating the theme.
+  // Forcing guiscale=2 here regenerated the sprite sheet at 2× and
+  // mis-aligned 9-patch slice math, producing visible bleed-through
+  // in tabs, buttonset items, and panel borders.
   gui_theme = new SkinTheme;
   ui::set_theme(gui_theme, pref.general.uiScale());
 

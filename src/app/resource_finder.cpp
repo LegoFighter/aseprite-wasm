@@ -100,6 +100,12 @@ void ResourceFinder::includeDataDir(const char* filename)
   std::snprintf(buf, sizeof(buf), "../Resources/data/%s", filename);
   includeBinDir(buf); // $BINDIR/../Resources/data/filename (inside a bundle)
 
+#elif defined(__EMSCRIPTEN__)
+
+  // Preloaded via --preload-file data@/aseprite/data in the CMake link flags.
+  std::snprintf(buf, sizeof(buf), "/aseprite/data/%s", filename);
+  addPath(buf);
+
 #else
 
   // $HOME/.config/aseprite/filename

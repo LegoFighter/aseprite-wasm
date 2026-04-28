@@ -251,9 +251,10 @@ int App::initialize(const AppOptions& options)
 {
   const os::SystemRef system = os::System::instance();
 
-  // Without Skia backend we don't have GUI.
+  // Without Skia backend we don't have GUI, except under Emscripten
+  // where laf/os/web/ provides a Canvas 2D-backed Surface.
   const bool startGui = (options.startUI() && !options.previewCLI());
-#if LAF_SKIA
+#if LAF_SKIA || defined(__EMSCRIPTEN__)
   m_isGui = startGui;
 #else
   // True if we should show a warning when running the main Aseprite
@@ -476,12 +477,20 @@ struct DeleteAllDocs {
 
 void App::run(const bool runGuiManager)
 {
+#ifdef __EMSCRIPTEN__
+  std::fprintf(stderr, "[app] App::run(runGui=%d) isGui=%d\n",
+               runGuiManager, (int)isGui()); std::fflush(stderr);
+#endif
   CloseMainWindow closeMainWindow(m_mainWindow);
   DeleteAllDocs deleteAllDocsAtExit(context());
 
   // Run the GUI
   if (isGui()) {
     auto manager = ui::Manager::getDefault();
+#ifdef __EMSCRIPTEN__
+    std::fprintf(stderr, "[app] isGui true, manager=%p\n", (void*)manager);
+    std::fflush(stderr);
+#endif
 #if LAF_WINDOWS
     // How to interpret one finger on Windows tablets.
     manager->display()->nativeWindow()->setInterpretOneFingerGestureAsMouseMovement(

@@ -21,6 +21,10 @@
 
 #include "ui/manager.h"
 
+#ifdef __EMSCRIPTEN__
+  #include <emscripten.h>
+#endif
+
 #include "base/concurrent_queue.h"
 #include "base/contains.h"
 #include "base/remove_from_container.h"
@@ -308,8 +312,14 @@ void Manager::run()
     set_mouse_cursor(kArrowCursor);
   }
 
-  while (!children().empty())
+  while (!children().empty()) {
     loop.pumpMessages();
+#ifdef __EMSCRIPTEN__
+    // Yield to the browser so pointer/keyboard events can deliver and
+    // the page stays responsive; ASYNCIFY rewinds us back here.
+    emscripten_sleep(16);
+#endif
+  }
 }
 
 void Manager::flipAllDisplays()
@@ -1686,8 +1696,16 @@ void Manager::_closeWindow(Window* window, bool redraw_background)
 void Manager::_runModalWindow(Window* window)
 {
   MessageLoop loop(manager());
-  while (!window->hasFlags(HIDDEN))
+  while (!window->hasFlags(HIDDEN)) {
     loop.pumpMessages();
+#ifdef __EMSCRIPTEN__
+    // Modal dialogs spin a nested event loop; yield to the browser so
+    // pointer/keyboard events can deliver and the page stays
+    // responsive. Without this, opening e.g. the New File dialog
+    // wedges the tab.
+    emscripten_sleep(16);
+#endif
+  }
 }
 
 void Manager::_updateMouseWidgets()

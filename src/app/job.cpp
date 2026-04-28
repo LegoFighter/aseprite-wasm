@@ -60,6 +60,31 @@ Job::~Job()
 
 void Job::startJob()
 {
+#if defined(__EMSCRIPTEN__)
+  // Single-threaded browser build: run inline. Progress UI still works
+  // if an alert window exists, but most --batch paths don't have one.
+  ++g_runningJobs;
+  try {
+    thread_proc(this);
+  } catch (...) {
+    m_error = std::current_exception();
+  }
+  {
+    std::unique_lock<std::mutex> hold(m_mutex);
+    m_done_flag = true;
+  }
+  --g_runningJobs;
+
+  if (m_error) {
+    try { std::rethrow_exception(m_error); }
+    catch (const std::exception& ex) { Console::showException(ex); }
+    catch (...) {
+      Console console;
+      console.printf("Unknown error performing the task");
+    }
+  }
+  return;
+#else
   m_thread = std::thread(&Job::thread_proc, this);
   ++g_runningJobs;
 
@@ -89,10 +114,15 @@ void Job::startJob()
       }
     }
   }
+#endif
 }
 
 void Job::waitJob()
 {
+#if defined(__EMSCRIPTEN__)
+  // startJob() already ran inline and decremented g_runningJobs.
+  return;
+#else
   if (m_timer && m_timer->isRunning())
     m_timer->stop();
 
@@ -101,6 +131,7 @@ void Job::waitJob()
 
     --g_runningJobs;
   }
+#endif
 }
 
 void Job::jobProgress(double f)

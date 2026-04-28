@@ -84,10 +84,15 @@ void ClosedDocs::addClosedDoc(Doc* doc)
   std::unique_lock<std::mutex> lock(m_mutex);
   m_docs.insert(m_docs.begin(), std::move(closedDoc));
 
+#if defined(__EMSCRIPTEN__)
+  // No background docs thread in the single-threaded browser build;
+  // closed docs are kept in-memory until reopenLastClosedDoc().
+#else
   if (!m_thread.joinable())
     m_thread = std::thread([this] { backgroundThread(); });
   else
     m_cv.notify_one();
+#endif
 }
 
 Doc* ClosedDocs::reopenLastClosedDoc()

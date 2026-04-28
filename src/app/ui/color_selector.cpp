@@ -81,8 +81,13 @@ public:
   {
     assert_ui_thread();
 
+#if defined(__EMSCRIPTEN__)
+    // Single-threaded build: skip painting thread. The color selector
+    // renders synchronously in the paint handler instead.
+#else
     if (m_ref == 0)
       m_paintingThread = std::thread([this] { paintingProc(); });
+#endif
 
     ++m_ref;
   }
@@ -93,6 +98,7 @@ public:
 
     --m_ref;
     if (m_ref == 0) {
+#if !defined(__EMSCRIPTEN__)
       {
         std::unique_lock<std::mutex> lock(m_mutex);
         stopCurrentPainting(lock);
@@ -102,6 +108,7 @@ public:
       }
 
       m_paintingThread.join();
+#endif
       if (m_canvas)
         m_canvas.reset();
     }

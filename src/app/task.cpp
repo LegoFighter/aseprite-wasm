@@ -16,7 +16,12 @@
 
 namespace app {
 
+#if defined(LAF_EMSCRIPTEN)
+// Single-threaded build: run tasks inline (see thread_pool::is_synchronous).
+static base::thread_pool tasks_pool(0);
+#else
 static base::thread_pool tasks_pool(4);
+#endif
 
 Task::Task() : m_token(nullptr)
 {

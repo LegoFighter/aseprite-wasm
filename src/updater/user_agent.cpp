@@ -49,6 +49,10 @@ std::string getFullOSString()
 
   os << "macOS " << p.osVer.major() << "." << p.osVer.minor() << "." << p.osVer.patch();
 
+#elif defined(LAF_EMSCRIPTEN)
+
+  os << "Emscripten";
+
 #else
 
   // ----------------------------------------------------------------------

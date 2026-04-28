@@ -15,6 +15,23 @@
 .vscode
 tests/_test*
 build
+build-*/
 .build
 .deps
 CMakeSettings.json
+
+# Emscripten / WASM build outputs (do not commit — EULA forbids
+# redistributing compiled binaries)
+web/aseprite.js
+web/aseprite.wasm
+web/aseprite.data
+web/aseprite.worker.js
+web/aseprite.symbols
+
+# Top-level CMake build artifacts (in-source builds)
+CMakeCache.txt
+CMakeFiles/
+asepriteConfig.cmake
+pixman-version.h
+cmake_install.cmake
+Makefile

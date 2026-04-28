@@ -21,6 +21,10 @@
 
 #include <algorithm>
 
+#ifdef __EMSCRIPTEN__
+  #include <cstdio>
+#endif
+
 namespace ui {
 
 Display::Display(Display* parentDisplay, const os::WindowRef& nativeWindow, Widget* containedWidget)
@@ -111,6 +115,20 @@ void Display::dirtyRect(const gfx::Rect& bounds)
 
 void Display::flipDisplay()
 {
+#ifdef __EMSCRIPTEN__
+  static int fd = 0;
+  ++fd;
+  if (fd <= 5) {
+    const os::SurfaceRef ws = nativeSurface();
+    os::SurfaceRef ls = m_layers.empty() ? os::SurfaceRef() : m_layers[0]->surface();
+    std::fprintf(stderr, "[display] flipDisplay #%d dirty.empty=%d layers=%d ws=%p(%dx%d) ls=%p(%dx%d) same=%d\n",
+                 fd, (int)m_dirtyRegion.isEmpty(), (int)m_layers.size(),
+                 ws.get(), ws ? ws->width() : 0, ws ? ws->height() : 0,
+                 ls.get(), ls ? ls->width() : 0, ls ? ls->height() : 0,
+                 (int)(ls.get() == ws.get()));
+    std::fflush(stderr);
+  }
+#endif
   if (m_dirtyRegion.isEmpty())
     return;
 

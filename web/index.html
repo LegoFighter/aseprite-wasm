@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, maximum-scale=1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Aseprite">
+<title>Aseprite WASM</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    width: 100%; height: 100vh;
+    background: #000;
+    color: #e8e8e8;
+    overflow: hidden;
+    font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  }
+  #canvas {
+    display: block;
+    position: fixed; inset: 0;
+    width: 100vw; height: 100vh;
+    background: #000;
+    touch-action: none;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    image-rendering: pixelated;
+  }
+  #boot {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: #9a9a9a; font-size: 12px;
+    pointer-events: none;
+  }
+  #boot.hidden { display: none; }
+</style>
+</head>
+<body>
+
+<canvas id="canvas" width="1280" height="800"></canvas>
+<div id="boot">Loading Aseprite…</div>
+
+<script type="module" src="loader.js"></script>
+<script src="qa-harness.js"></script>
+</body>
+</html>
