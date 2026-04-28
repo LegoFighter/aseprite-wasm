@@ -13,6 +13,27 @@ is no native iPad build of Aseprite.
 > are `.gitignore`d and not present in any release. To run the port you must
 > clone and build it yourself.
 
+## Reporting issues
+
+This fork's [issue tracker](https://github.com/LegoFighter/aseprite-wasm/issues)
+is **scoped to the WebAssembly / browser build only**. Please file:
+
+- ✅ Build failures with `emcmake` / `emmake` / Emscripten toolchain.
+- ✅ Things that work on a desktop Aseprite build but not in the browser
+  (rendering glitches, missing input, performance regressions, file I/O
+  through the JS bridge, Apple Pencil / pointer issues).
+- ✅ Suggestions specific to the web host page (`web/index.html`,
+  `web/loader.js`, service worker, manifest).
+
+Please do **not** file:
+
+- ❌ General Aseprite bugs that also reproduce in the official desktop build —
+  those belong upstream at
+  [aseprite/aseprite/issues](https://github.com/aseprite/aseprite/issues).
+- ❌ Feature requests for Aseprite itself (tools, file formats, scripting API).
+- ❌ Licensing / commercial questions — contact
+  [Igara Studio](https://www.aseprite.org/).
+
 ## Status
 
 Working:

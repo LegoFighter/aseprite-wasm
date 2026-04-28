@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: General Aseprite bug (not WASM-specific)
+    url: https://github.com/aseprite/aseprite/issues
+    about: For bugs that reproduce in the official desktop Aseprite build, please file upstream — this tracker is scoped to the WebAssembly port only.
+  - name: Aseprite licensing / commercial
+    url: https://www.aseprite.org/
+    about: Licensing or commercial questions should go to Igara Studio.
