@@ -22,6 +22,12 @@ set(CMAKE_USER_MAKE_RULES_OVERRIDE_CXX ${CMAKE_CURRENT_SOURCE_DIR}/laf/cmake/cxx
 # Aseprite project
 project(aseprite C CXX)
 
+if(EMSCRIPTEN)
+  # Ensure all C++ libraries (app-lib, ui-lib, laf, gen, aseprite) share the
+  # same Emscripten exception ABI as the final -fexceptions link.
+  add_compile_options($<$<COMPILE_LANGUAGE:CXX>:-fexceptions>)
+endif()
+
 # Check repository status
 if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/laf/CMakeLists.txt" OR
    NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/laf/clip/CMakeLists.txt")
@@ -101,6 +107,13 @@ if(ENABLE_SENTRY)
   set(SENTRY_DIR "" CACHE STRING "Sentry native location")
   set(SENTRY_DSN "" CACHE STRING "Sentry Data Source Name URL")
   set(SENTRY_ENV "development" CACHE STRING "Sentry environment (production, testing, development, etc.)")
+endif()
+
+if(EMSCRIPTEN)
+  # News and updater spawn background std::thread HTTP loaders (libcurl), which
+  # throw std::system_error on the single-threaded WebAssembly build.
+  set(ENABLE_NEWS OFF CACHE BOOL "Disabled under Emscripten (single-threaded)" FORCE)
+  set(ENABLE_UPDATER OFF CACHE BOOL "Disabled under Emscripten (single-threaded)" FORCE)
 endif()
 
 if(ENABLE_NEWS OR ENABLE_UPDATER OR ENABLE_DRM)
