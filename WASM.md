@@ -88,7 +88,7 @@ emcmake cmake -G Ninja \
 emmake ninja aseprite
 
 # Copy the build outputs into the static harness.
-cp aseprite.{js,wasm,data} ../web/
+cp bin/aseprite.{js,wasm,data} ../web/
 
 # Serve and open.
 cd ../web

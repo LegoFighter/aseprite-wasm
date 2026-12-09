@@ -14,6 +14,11 @@ if(NOT USE_SHARED_ZLIB)
   set(ZLIB_BUILD_EXAMPLES OFF CACHE BOOL "Enable Zlib Examples")
   set(ZLIB_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/zlib" CACHE INTERNAL "")
   add_subdirectory(zlib)
+  if(EMSCRIPTEN)
+    # Emscripten turns SHARED libraries into STATIC archives, so `zlib` and
+    # `zlibstatic` would both emit `lib/libz.a` and fail Ninja generation.
+    set_target_properties(zlib PROPERTIES OUTPUT_NAME z_shared EXCLUDE_FROM_ALL TRUE)
+  endif()
   add_library(ZLIB::ZLIB ALIAS zlibstatic)
 endif()
 
