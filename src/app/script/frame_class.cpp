@@ -1,5 +1,5 @@
 // Aseprite
-// Copyright (C) 2018-2020  Igara Studio S.A.
+// Copyright (C) 2018-present  Igara Studio S.A.
 // Copyright (C) 2018  David Capello
 //
 // This program is distributed under the terms of
@@ -10,6 +10,7 @@
 #endif
 
 #include "app/cmd/set_frame_duration.h"
+#include "app/i18n/strings.h"
 #include "app/script/docobj.h"
 #include "app/script/engine.h"
 #include "app/script/luacpp.h"
@@ -98,10 +99,10 @@ int Frame_set_duration(lua_State* L)
   auto obj = get_obj<FrameObj>(L, 1);
   auto sprite = obj->sprite(L);
   double duration = lua_tonumber(L, 2) * 1000.0;
-  Tx tx(sprite);
+  Tx tx(sprite, Strings::tx_set_frame_duration());
   tx(new cmd::SetFrameDuration(sprite, obj->frame, int(duration)));
   tx.commit();
-  return 1;
+  return 0;
 }
 
 const luaL_Reg Frame_methods[] = {
